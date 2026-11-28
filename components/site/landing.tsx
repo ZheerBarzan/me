@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
-import { LightField } from "@/components/light/light-field";
-import { ProjectMedia } from "@/components/project-media";
+import { HoloCard } from "@/components/cosmos/holo/holo-card";
+import { BlackHoleScene, GalaxyScene, PrismScene } from "@/components/cosmos/scenes";
 import { socialLinks } from "@/components/socials";
 import {
   capabilities,
@@ -47,7 +46,8 @@ export function Landing() {
 function Hero() {
   return (
     <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-32 pb-14 md:pb-20">
-      <LightField focus={[0.42, -0.18]} fade={0.85} />
+      <PrismScene />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[var(--bg)]" />
       <div className="relative mx-auto w-full max-w-6xl px-4">
         <Reveal className="eyebrow mb-8 flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-2">
@@ -82,6 +82,7 @@ function Hero() {
             </a>
           </Reveal>
         </div>
+        <p className="eyebrow mt-14 hidden md:block">Fig. 01 — one beam in, a full spectrum out</p>
       </div>
     </section>
   );
@@ -145,11 +146,12 @@ function SectionHead({ index, kicker, title, lede }: { index: string; kicker: st
   );
 }
 
+// Each discipline takes its colour from the prism's spectrum.
 const capabilityAccent: Record<string, string> = {
-  apps: "var(--indigo)",
-  web: "var(--cyan)",
-  systems: "var(--ember)",
-  design: "var(--violet)",
+  apps: "#9a6bff",
+  web: "#4dc3ff",
+  systems: "#ffd24d",
+  design: "#ff5d5d",
 };
 
 function Capabilities() {
@@ -157,10 +159,11 @@ function Capabilities() {
     <section id="capabilities" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 md:py-28">
       <SectionHead
         index="01"
-        kicker="Capabilities"
-        title="Range, from the pixel to the server rack."
-        lede={`${skills.length} tools across four disciplines. I pick the one the problem needs, not the one I'm used to.`}
+        kicker="Spectrum"
+        title="One beam in. Four colours out."
+        lede={`A problem arrives as one white beam. ${skills.length} tools across four disciplines split it into parts I can actually build.`}
       />
+      <div aria-hidden="true" className="spectrum-bar mb-10 h-px w-full" />
       <div className="grid gap-4 md:grid-cols-6">
         {capabilities.map((cap, i) => (
           <Reveal key={cap.id} delay={(i % 2) * 0.08} className={cn(i === 0 || i === 3 ? "md:col-span-4" : "md:col-span-2")}>
@@ -203,34 +206,22 @@ function Work() {
       <SectionHead
         index="02"
         kicker="Selected work"
-        title="Things I've shipped."
-        lede="Apps for phones, tools for the web, and one LiDAR scanner. Each one started as a problem someone actually had."
+        title="Light, pressed into things."
+        lede="Every project is a card. Move over one to catch the light, then open it for the full story."
       />
-      <ul className="grid gap-x-6 gap-y-14 md:grid-cols-2">
+      <ul className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
-          <Reveal as="li" key={project.slug} delay={(i % 2) * 0.1} className={cn(i % 2 === 1 && "md:mt-24")}>
-            <Link href={`/work/${project.slug}`} className="group flex flex-col gap-5">
-              <div className="relative overflow-hidden rounded-[20px] border border-[var(--line)]">
-                <ProjectMedia
-                  project={project}
-                  className="aspect-[4/3] w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                />
-                <div className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-white/10 ring-inset" />
-                <span className="absolute top-4 right-4 grid size-11 translate-y-2 place-items-center rounded-full bg-white text-black opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowUpRight className="size-5" aria-hidden="true" />
-                </span>
-              </div>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">{project.name}</h3>
-                  <span className="font-mono text-xs text-[var(--fg-3)]">{String(i + 1).padStart(2, "0")}</span>
-                </div>
-                <p className="text-[var(--fg-2)]">{project.summary}</p>
-                <p className="font-mono text-xs text-[var(--fg-3)]">
-                  {project.platforms.map((p) => platformLabel[p]).join(" / ")} — {project.stack.join(", ")}
-                </p>
-              </div>
-            </Link>
+          <Reveal as="li" key={project.slug} delay={(i % 3) * 0.08} className={cn(i % 3 === 1 && "lg:translate-y-16")}>
+            <HoloCard
+              href={`/work/${project.slug}`}
+              lettering={{
+                index: String(i + 1).padStart(2, "0"),
+                name: project.name,
+                platforms: project.platforms.map((p) => platformLabel[p]).join(" · "),
+                summary: project.summary,
+                stack: project.stack.join(" · "),
+              }}
+            />
           </Reveal>
         ))}
       </ul>
@@ -246,13 +237,21 @@ const kindLabel: Record<TimelineEntry["kind"], string> = {
 
 function Journey() {
   return (
-    <section id="journey" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 md:py-28">
-      <div className="grid gap-12 md:grid-cols-[5fr_7fr]">
+    <section id="journey" className="relative scroll-mt-24">
+      <div aria-hidden="true" className="absolute inset-0">
+        <div className="sticky top-0 h-[100svh] overflow-hidden">
+          <GalaxyScene />
+          <div className="absolute inset-0 bg-[var(--bg)]/55 md:bg-transparent md:bg-gradient-to-r md:from-[var(--bg)]/70 md:via-transparent md:to-[var(--bg)]/85" />
+        </div>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[var(--bg)] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[var(--bg)] to-transparent" />
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-28 md:grid-cols-[5fr_7fr] md:py-40">
         <div className="md:sticky md:top-32 md:self-start">
-          <SectionHead index="03" kicker="Journey" title="Top of the class, then into the field." />
+          <SectionHead index="03" kicker="Journey" title="It took a while to take shape." />
           <Reveal delay={0.1}>
             <p className="-mt-4 max-w-sm text-lg leading-relaxed text-[var(--fg-2)]">
-              Two degrees, ranked first in both. Since then: teaching, security software, and now leading IT at AUIS.
+              Scattered at first, then pulled into orbit: two degrees ranked first in both, then teaching, security software, and now leading IT at AUIS.
             </p>
           </Reveal>
         </div>
@@ -300,8 +299,10 @@ function Quote() {
 
 function Contact() {
   return (
-    <section id="contact" className="relative scroll-mt-24 overflow-hidden border-t border-[var(--line)]">
-      <LightField focus={[0.55, 0.4]} fade={0} gain={1.35} />
+    <section id="contact" className="relative min-h-[100svh] scroll-mt-24 overflow-hidden">
+      <BlackHoleScene />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[var(--bg)] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--bg)]/25 md:bg-transparent md:bg-gradient-to-r md:from-[var(--bg)]/80 md:via-[var(--bg)]/20 md:to-transparent" />
       <div className="relative mx-auto flex max-w-6xl flex-col px-4 pt-28 pb-10 md:pt-40">
         <Reveal>
           <p className="eyebrow mb-6">
@@ -310,6 +311,7 @@ function Contact() {
           <h2 className="max-w-[16ch] text-[clamp(44px,7.6vw,112px)] leading-[0.94] font-medium tracking-[-0.045em] text-balance">
             Have a problem worth solving?
           </h2>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--fg-2)]">Everything good gets pulled in eventually. Send it my way.</p>
         </Reveal>
         <Reveal delay={0.15} className="mt-12 flex flex-col gap-6">
           <a
@@ -340,7 +342,7 @@ function Contact() {
             ))}
           </ul>
           <p className="font-mono text-xs text-[var(--fg-3)]">
-            {profile.name} · {profile.location} · <LocalTime /> · Backdrop rendered live with WebGPU
+            {profile.name} · {profile.location} · <LocalTime /> · Prism, cards, galaxy and black hole rendered live with WebGPU
           </p>
         </div>
       </div>

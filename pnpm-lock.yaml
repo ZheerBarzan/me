@@ -215,6 +215,9 @@ importers:
       '@vgpu/wgsl':
         specifier: 0.6.0
         version: 0.6.0(@vgpu/adapter-node@0.6.0(supports-color@7.2.0))
+      '@vgpu/wgsl-std':
+        specifier: 0.6.0
+        version: 0.6.0
       '@webgpu/types':
         specifier: ^0.1.74
         version: 0.1.74

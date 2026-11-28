@@ -27,6 +27,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vgpu/wgsl": "0.6.0",
+    "@vgpu/wgsl-std": "0.6.0",
     "@webgpu/types": "^0.1.74",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
