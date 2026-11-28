@@ -755,33 +755,196 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
 }
-/* ── Brand accent: racing red ─────────────────────────── */
+/* ── Light field: the site's design language ───────────────────────────
+   Graphite ground, off-white ink, and one iridescent light (indigo → violet
+   → cyan, with an ember where it folds) that only the shader and a few
+   highlights are allowed to use. */
 :root {
-  --brand: #e10600;
+  --bg: #07080a;
+  --surface: #0c0e12;
+  --surface-2: #11141a;
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --fg: #eeeff3;
+  --fg-2: #a4a8b4;
+  --fg-3: #6c7180;
+  --indigo: #6b5cff;
+  --violet: #a35cff;
+  --cyan: #3ad8f2;
+  --ember: #ff7c55;
+  --iridescent: linear-gradient(100deg, #8f84ff 0%, #b88aff 35%, #5fe2f5 75%, #9ef0ff 100%);
+  --brand: var(--indigo);
   --brand-foreground: #ffffff;
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --font-mono: var(--font-geist-mono);
 }
 
 html {
   scroll-padding-top: 96px;
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
-  background: var(--brand);
-  color: var(--brand-foreground);
+  background: var(--indigo);
+  color: #fff;
 }
 
-/* Toolkit lanes: cars drive left to right; the list holds two copies, so
-   sliding by half its width loops seamlessly. */
-@keyframes race-lane {
-  from {
+.text-iridescent {
+  background: var(--iridescent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-iridescent {
+  background: var(--iridescent);
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms,
+    border-color 200ms;
+}
+.btn-primary {
+  background: #fff;
+  color: #000;
+}
+.btn-ghost {
+  border: 1px solid var(--line-strong);
+  background: rgb(255 255 255 / 0.03);
+  color: var(--fg);
+  backdrop-filter: blur(12px);
+}
+.btn-ghost:hover {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.06);
+}
+.btn-primary:hover,
+.btn-ghost:hover {
+  transform: translateY(-1px);
+}
+.btn-primary:active,
+.btn-ghost:active {
+  transform: scale(0.98);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 30px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--fg-2);
+  background: rgb(255 255 255 / 0.02);
+}
+
+/* Cards: a hairline border that catches a light following the pointer. */
+.card {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  isolation: isolate;
+}
+.spotlight::before,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 400ms;
+}
+.spotlight::before {
+  z-index: -1;
+  padding: 1px;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--accent, #fff) 70%, transparent), transparent 60%),
+    var(--line);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spotlight::after {
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--accent, #fff) 10%, transparent), transparent 55%);
+}
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* The CSS stand-in for the WebGPU light field, also its first paint. */
+.lf-fallback {
+  background:
+    radial-gradient(60% 55% at var(--fx) var(--fy), rgb(107 92 255 / 0.42), transparent 70%),
+    radial-gradient(40% 40% at calc(var(--fx) + 14%) calc(var(--fy) + 10%), rgb(58 216 242 / 0.3), transparent 70%),
+    radial-gradient(30% 30% at calc(var(--fx) - 12%) calc(var(--fy) + 18%), rgb(255 124 85 / 0.18), transparent 70%),
+    var(--bg);
+  filter: blur(20px);
+  animation: lf-drift 18s ease-in-out infinite alternate;
+  -webkit-mask: linear-gradient(to bottom, #000 calc(100% - var(--fade) * 45%), transparent);
+  mask: linear-gradient(to bottom, #000 calc(100% - var(--fade) * 45%), transparent);
+}
+@keyframes lf-drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+}
+
+/* Toolkit marquee: the list holds two copies, so sliding by half loops. */
+.marquee {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  animation: marquee 50s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
     transform: translateX(-50%);
   }
-  to {
-    transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .lf-fallback {
+    animation: none;
   }
 }

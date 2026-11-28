@@ -2,20 +2,13 @@
 
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { FaLinkedin } from "react-icons/fa6";
-import { SiGithub, SiInstagram, SiWhatsapp } from "react-icons/si";
 import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
-import { profile } from "@/lib/content";
+import { socialLinks } from "@/components/socials";
 import { typeClass } from "@/lib/type-scale";
 import { cn } from "@/lib/utils";
 
-export const socialLinks = [
-  { label: "GitHub", href: profile.socials.github, icon: SiGithub },
-  { label: "LinkedIn", href: profile.socials.linkedin, icon: FaLinkedin },
-  { label: "Instagram", href: profile.socials.instagram, icon: SiInstagram },
-  { label: "WhatsApp", href: profile.socials.whatsapp, icon: SiWhatsapp },
-] as const;
+export { socialLinks };
 
 /** Social links as one list with a single gliding highlight. */
 export function SocialLinks({ axis = "x", className }: { axis?: "x" | "y"; className?: string }) {

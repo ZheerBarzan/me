@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
+import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // vgpu: .wgsl files import as typed, reflected shader modules.
+      "*.wgsl": wgslTurbopackRule(),
     },
   },
 };

@@ -2,15 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Titillium_Web } from "next/font/google";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ProjectMedia } from "@/components/project-media";
-import { f } from "@/components/site/theme";
-import { gateCorners } from "@/components/three/race/monza";
+import { LightField } from "@/components/light/light-field";
 import { getProject, platformLabel, projectLinks, projects } from "@/lib/content";
-import { cn } from "@/lib/utils";
-
-const titillium = Titillium_Web({ subsets: ["latin"], weight: ["400", "700", "900"], style: ["normal", "italic"], display: "swap" });
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -39,78 +34,64 @@ async function ProjectContent({ params }: { params: PageProps<"/work/[slug]">["p
   const links = projectLinks(project);
   const index = projects.indexOf(project);
   const next = projects[(index + 1) % projects.length];
-  // Same corner the project's arch sits at in the game.
-  const corner = gateCorners[index % gateCorners.length].name;
 
   return (
-    <main className={cn(titillium.className, "min-h-dvh")} style={{ background: f.bg, color: f.ink }}>
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 md:py-16">
-        <Link href="/#garage" className="inline-flex w-fit items-center gap-2 font-bold opacity-60 transition-opacity hover:opacity-100">
+    <main className="site relative min-h-dvh overflow-x-clip">
+      <div className="absolute inset-x-0 top-0 h-[70vh]">
+        <LightField focus={[0.3, -0.3]} fade={1} gain={0.7} />
+      </div>
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-14 px-4 py-8 md:py-12">
+        <Link href="/#work" className="btn-ghost w-fit">
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to the garage
+          All work
         </Link>
 
-        <header className="flex flex-col gap-4">
-          <span className="w-fit -skew-x-12 px-3 py-1 text-sm font-black text-white" style={{ background: f.red }}>
-            <span className="inline-block skew-x-12">
-              GARAGE {String(index + 1).padStart(2, "0")} · {corner.toUpperCase()}
-            </span>
-          </span>
-          <h1 className="text-[clamp(44px,9vw,112px)] leading-[0.85] font-black tracking-[-0.02em] italic">{project.name}</h1>
-          <p className="max-w-2xl text-xl opacity-70">{project.summary}</p>
-          <div className="flex flex-wrap gap-2">
-            {project.platforms.map((p) => (
-              <span key={p} className="rounded border px-2 py-0.5 text-sm font-bold" style={{ borderColor: f.line }}>
-                {platformLabel[p]}
-              </span>
-            ))}
-          </div>
+        <header className="flex flex-col gap-6 pt-10 md:pt-20">
+          <p className="eyebrow">
+            <span className="text-[var(--fg)]">{String(index + 1).padStart(2, "0")}</span> / {project.platforms.map((p) => platformLabel[p]).join(" · ")}
+          </p>
+          <h1 className="text-[clamp(48px,10vw,140px)] leading-[0.9] font-medium tracking-[-0.05em]">{project.name}</h1>
+          <p className="max-w-2xl text-xl leading-relaxed text-[var(--fg-2)]">{project.summary}</p>
         </header>
 
-        <ProjectMedia project={project} eager className="aspect-square w-full overflow-hidden rounded-2xl shadow-xl md:aspect-[16/9]" />
+        <div className="overflow-hidden rounded-[28px] border border-[var(--line)] shadow-[0_40px_120px_-40px_rgb(107_92_255/0.35)]">
+          <ProjectMedia project={project} eager className="aspect-square w-full md:aspect-[16/9]" />
+        </div>
 
-        <section className="grid gap-10 md:grid-cols-[2fr_1fr]">
-          <p className="text-xl leading-relaxed opacity-80">{project.description}</p>
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold tracking-widest" style={{ color: f.red }}>
-                CAR SETUP
-              </h2>
+        <section className="grid gap-12 md:grid-cols-[2fr_1fr]">
+          <p className="text-[clamp(20px,2.2vw,28px)] leading-[1.45] tracking-[-0.01em] text-[var(--fg)]">{project.description}</p>
+          <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-3">
+              <h2 className="eyebrow">Built with</h2>
               <ul className="flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
-                  <li key={tech} className="rounded px-2 py-1 text-sm font-bold" style={{ background: f.panel }}>
+                  <li key={tech} className="chip">
                     {tech}
                   </li>
                 ))}
               </ul>
             </div>
             {links.length > 0 && (
-              <div className="flex flex-col items-start gap-2">
-                {links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex -skew-x-12 items-center gap-2 px-4 py-2 font-black text-white"
-                    style={{ background: f.ink }}
-                  >
-                    <span className="inline-flex skew-x-12 items-center gap-2">
-                      {link.label} <ArrowUpRight className="size-4" />
-                    </span>
-                  </a>
-                ))}
+              <div className="flex flex-col gap-3">
+                <h2 className="eyebrow">Links</h2>
+                <div className="flex flex-wrap gap-2">
+                  {links.map((link, i) => (
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={i === 0 ? "btn-primary" : "btn-ghost"}>
+                      {link.label} <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        <Link href={`/work/${next.slug}`} className="group flex items-end justify-between gap-4 border-t pt-8" style={{ borderColor: f.line }}>
-          <span className="flex flex-col gap-1">
-            <span className="text-sm font-bold tracking-widest opacity-50">NEXT IN THE GARAGE</span>
-            <span className="text-[clamp(28px,5vw,56px)] leading-none font-black italic">{next.name}</span>
+        <Link href={`/work/${next.slug}`} className="group mt-10 flex items-end justify-between gap-4 border-t border-[var(--line)] pt-10">
+          <span className="flex flex-col gap-3">
+            <span className="eyebrow">Next project</span>
+            <span className="text-[clamp(32px,6vw,72px)] leading-none font-medium tracking-[-0.04em] transition-colors group-hover:text-[var(--fg-2)]">{next.name}</span>
           </span>
-          <ArrowUpRight className="size-8 shrink-0 transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
+          <ArrowUpRight className="size-10 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
         </Link>
       </div>
     </main>

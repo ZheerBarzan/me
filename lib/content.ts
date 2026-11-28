@@ -268,3 +268,53 @@ export function projectLinks(project: Project) {
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
 }
+
+export interface Capability {
+  id: string;
+  title: string;
+  description: string;
+  /** Names from `skills`; together the capabilities cover every skill. */
+  skills: string[];
+  /** Where it shows up: project slugs or places from the journey. */
+  proof: string[];
+}
+
+export const capabilities: Capability[] = [
+  {
+    id: "apps",
+    title: "Cross-platform apps",
+    description:
+      "One codebase that still feels native. Flutter for iOS, Android and the web; Swift when the hardware matters, down to LiDAR and RealityKit.",
+    skills: ["Flutter", "Dart", "Swift", "Firebase", "Appwrite"],
+    proof: ["Habitology", "Flagology", "Project Medusa"],
+  },
+  {
+    id: "web",
+    title: "Web products",
+    description:
+      "Fast, focused tools in Nuxt and Vue, styled with Tailwind. Python and Django when there's a backend to build.",
+    skills: ["Nuxt", "Vue", "Tailwind CSS", "Python", "Django"],
+    proof: ["QR-Codism", "AUIS Flowchart"],
+  },
+  {
+    id: "systems",
+    title: "Systems & infrastructure",
+    description:
+      "Secure internal systems, containers and version control, and the campus infrastructure people rely on every day.",
+    skills: ["Docker", "Git", "C++"],
+    proof: ["AUIS", "KingForce"],
+  },
+  {
+    id: "design",
+    title: "Design & 3D",
+    description:
+      "I design what I build: interfaces in Figma, assets in Photoshop, worlds and models in Blender and Unreal Engine.",
+    skills: ["Figma", "Photoshop", "Blender", "Unreal Engine"],
+    proof: ["Every project here"],
+  },
+];
+
+/** Look up a skill (icon and all) by name. */
+export function getSkill(name: string) {
+  return skills.find((skill) => skill.name === name);
+}
