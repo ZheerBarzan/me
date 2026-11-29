@@ -1,20 +1,18 @@
 import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
 import { HoloCard } from "@/components/cosmos/holo/holo-card";
-import { BlackHoleScene, DeepFieldScene, PrismScene } from "@/components/cosmos/scenes";
+import { BlackHoleScene, PrismScene } from "@/components/cosmos/scenes";
 import { socialLinks } from "@/components/socials";
 import {
   capabilities,
   getSkill,
-  journey,
   platformLabel,
   profile,
   projects,
   skills,
   type Skill,
-  type TimelineEntry,
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { ParallaxYears } from "./parallax-years";
+import { Journey } from "./journey";
 import { CopyEmail, Headline, LocalTime, Nav, Reveal, Spotlight } from "./ui";
 
 const platforms = [...new Set(projects.flatMap((p) => p.platforms))];
@@ -230,61 +228,6 @@ function Work() {
   );
 }
 
-const kindLabel: Record<TimelineEntry["kind"], string> = {
-  career: "Career",
-  education: "Education",
-  award: "Award",
-};
-
-function Journey() {
-  return (
-    <section id="journey" className="relative scroll-mt-24">
-      <div aria-hidden="true" className="absolute inset-0">
-        <div className="sticky top-0 h-[100svh] overflow-hidden">
-          <DeepFieldScene />
-          <div className="absolute inset-0 bg-[var(--bg)]/55 md:bg-transparent md:bg-gradient-to-r md:from-[var(--bg)]/60 md:via-transparent md:to-[var(--bg)]/70" />
-        </div>
-      </div>
-      <ParallaxYears />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[var(--bg)] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[var(--bg)] to-transparent" />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-28 md:grid-cols-[5fr_7fr] md:py-40">
-        <div className="md:sticky md:top-32 md:self-start">
-          <SectionHead index="03" kicker="Journey" title="The long way here." />
-          <Reveal delay={0.1}>
-            <p className="-mt-4 max-w-sm text-lg leading-relaxed text-[var(--fg-2)]">
-              Every year a little further out: two degrees ranked first in both, then teaching, security software, and now leading IT at AUIS. Scroll to fly through it.
-            </p>
-          </Reveal>
-        </div>
-        <ol className="relative flex flex-col">
-          <span aria-hidden="true" className="absolute top-2 bottom-2 left-[5px] w-px bg-gradient-to-b from-[var(--line-strong)] via-[var(--line)] to-transparent" />
-          {journey.map((entry, i) => (
-            <Reveal as="li" key={entry.title + entry.period} delay={i * 0.04} className="relative pb-12 pl-10 last:pb-0">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute top-[7px] left-0 size-[11px] rounded-full border-2 border-[var(--bg)]",
-                  entry.kind === "award" ? "bg-iridescent shadow-[0_0_16px_var(--violet)]" : entry.kind === "career" ? "bg-[var(--fg)]" : "bg-[var(--fg-3)]"
-                )}
-              />
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--fg-3)]">
-                <span>{entry.period}</span>
-                <span className={cn("rounded-full border px-2 py-0.5", entry.kind === "award" ? "border-[var(--violet)]/50 text-[var(--fg)]" : "border-[var(--line-strong)]")}>
-                  {kindLabel[entry.kind]}
-                </span>
-              </div>
-              <h3 className={cn("mt-3 text-xl font-medium tracking-[-0.02em] md:text-2xl", entry.kind === "award" && "text-iridescent w-fit")}>{entry.title}</h3>
-              <p className="mt-1 text-[var(--fg-2)]">{entry.place}</p>
-              <p className="mt-3 max-w-lg leading-relaxed text-[var(--fg-3)]">{entry.description}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function Quote() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-24 md:py-36">
@@ -344,7 +287,7 @@ function Contact() {
             ))}
           </ul>
           <p className="font-mono text-xs text-[var(--fg-3)]">
-            {profile.name} · {profile.location} · <LocalTime /> · Prism, cards, deep field and black hole rendered live with WebGPU
+            {profile.name} · {profile.location} · <LocalTime /> · Prism, cards and black hole rendered live with WebGPU
           </p>
         </div>
       </div>

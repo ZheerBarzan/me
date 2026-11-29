@@ -5,7 +5,6 @@ import { GpuCanvas, type RendererFactory } from "./gpu-canvas";
 // Module-level loaders keep each renderer in its own chunk, fetched only in
 // browsers that can run it.
 const loadPrism: RendererFactory = () => import("./prism/renderer");
-const loadDeepField: RendererFactory = () => import("./deep-field/renderer");
 const loadBlackHole: RendererFactory = () => import("./black-hole/renderer");
 
 /** Act one: a white beam meets a prism and leaves as a spectrum. */
@@ -58,11 +57,6 @@ export function PrismScene({ className }: { className?: string }) {
       }
     />
   );
-}
-
-/** Act three: a flight through layered nebula, driven by scroll. */
-export function DeepFieldScene({ className }: { className?: string }) {
-  return <GpuCanvas load={loadDeepField} className={className} fallback={<div className="deepfield-fallback absolute inset-0" />} />;
 }
 
 /** Act four: the event horizon. */
