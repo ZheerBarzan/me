@@ -47,11 +47,11 @@ export interface Skill {
 export const profile = {
   name: "Zheer Barzan",
   firstName: "Zheer",
-  role: "Software Engineer",
+  role: "Software Engineer & IT Support Supervisor",
   location: "Sulaymaniyah, Kurdistan",
   timeZone: "Asia/Baghdad",
   headline: "I turn complex problems into calm, fast software.",
-  bio: "Software engineer with an MSc in Software Engineering, graduated first in my department twice. I build cross-platform apps in Flutter and Swift, web tools in Nuxt, and keep real infrastructure running day to day.",
+  bio: "Software engineer and IT support supervisor, graduated first in my department in both my BSc in Computer Engineering and MSc in Software Engineering. I build mobile apps in Swift, Flutter and Expo, web products in Next.js and Nuxt, and run enterprise IT systems and a technical team in higher education.",
   email: "zheerbarzan85@outlook.com",
   cv: "/images/personal/zheer_barzan_CV.pdf",
   portrait: "/images/personal/IMG_1495.JPG",
@@ -66,6 +66,25 @@ export const profile = {
 } as const;
 
 export const education: TimelineEntry[] = [
+  {
+    kind: "education",
+    title: "MBA Business Administration",
+    place: "American University of Iraq, Sulaimani",
+    placeShort: "AUIS",
+    period: "2026 – Now",
+    sortYear: 2026,
+    description:
+      "Adding the business side to the engineering: strategy, management and leading teams.",
+  },
+  {
+    kind: "education",
+    title: "Diploma in Pedagogy",
+    place: "Qaiwan International University",
+    placeShort: "QIU",
+    period: "May – Nov 2026",
+    sortYear: 2026,
+    description: "Teaching and training methods, building on years of teaching ICT.",
+  },
   {
     kind: "education",
     title: "MSc Software Engineering",
@@ -116,14 +135,14 @@ export const career: TimelineEntry[] = [
     title: "IT Support Supervisor",
     place: "American University of Iraq, Sulaimani",
     placeShort: "AUIS",
-    period: "2025 – Now",
+    period: "May 2025 – Now",
     sortYear: 2026,
     description:
-      "Leading the IT support team, running campus infrastructure, and supporting students and faculty.",
+      "Leading the IT support team, managing enterprise IT and AV systems across campus, and supporting students and faculty.",
   },
   {
     kind: "career",
-    title: "Software Engineer",
+    title: "IT Support & Software Engineer",
     place: "KingForce Security Company",
     placeShort: "KingForce",
     period: "2024 – 2025",
@@ -133,13 +152,13 @@ export const career: TimelineEntry[] = [
   },
   {
     kind: "career",
-    title: "ICT Instructor",
+    title: "ICT Teacher, KS3",
     place: "British International School",
     placeShort: "BIS",
     period: "2022 – 2023",
     sortYear: 2023,
     description:
-      "Taught computer science fundamentals and programming concepts.",
+      "Taught Key Stage 3 students computing fundamentals and programming concepts.",
   },
 ];
 
@@ -229,18 +248,27 @@ export const skills: Skill[] = [
   { name: "Flutter", icon: "/icons/flutter.svg" },
   { name: "Dart", icon: "/icons/dart.svg" },
   { name: "Swift", icon: "/icons/swift.svg" },
+  { name: "Expo", icon: "/icons/expo.svg", mono: true },
+  { name: "Xcode", icon: "/icons/xcode.svg" },
+  { name: "Android Studio", icon: "/icons/androidstudio.svg" },
   { name: "Firebase", icon: "/icons/firebase.svg" },
   { name: "Appwrite", icon: "/icons/appwrite.svg" },
+  { name: "Next.js", icon: "/icons/nextjs.svg", mono: true },
   { name: "Nuxt", icon: "/icons/nuxtjs.svg" },
   { name: "Vue", icon: "/icons/vuejs.svg" },
   { name: "Tailwind CSS", icon: "/icons/tailwindcss.svg" },
+  { name: "TypeScript", icon: "/icons/typescript.svg" },
+  { name: "JavaScript", icon: "/icons/javascript.svg" },
   { name: "Python", icon: "/icons/python.svg" },
   { name: "Django", icon: "/icons/django.svg", mono: true },
   { name: "C++", icon: "/icons/cplusplus.svg" },
   { name: "Docker", icon: "/icons/docker.svg" },
   { name: "Git", icon: "/icons/git.svg" },
+  { name: "Postman", icon: "/icons/postman.svg" },
+  { name: "Claude Code", icon: "/icons/claude.svg" },
   { name: "Figma", icon: "/icons/figma.svg" },
   { name: "Photoshop", icon: "/icons/photoshop.svg" },
+  { name: "DaVinci Resolve", icon: "/icons/davinciresolve.svg", mono: true },
   { name: "Blender", icon: "/icons/blender.svg" },
   { name: "Unreal Engine", icon: "/icons/unrealengine.svg", mono: true },
 ];
@@ -284,32 +312,32 @@ export const capabilities: Capability[] = [
     id: "apps",
     title: "Cross-platform apps",
     description:
-      "One codebase that still feels native. Flutter for iOS, Android and the web; Swift when the hardware matters, down to LiDAR and RealityKit.",
-    skills: ["Flutter", "Dart", "Swift", "Firebase", "Appwrite"],
+      "One codebase that still feels native. Flutter and Expo for iOS, Android and the web; Swift and SwiftUI when the hardware matters, down to LiDAR and RealityKit.",
+    skills: ["Flutter", "Dart", "Swift", "Expo", "Xcode", "Android Studio", "Firebase", "Appwrite"],
     proof: ["Habitology", "Flagology", "Project Medusa"],
   },
   {
     id: "web",
     title: "Web products",
     description:
-      "Fast, focused tools in Nuxt and Vue, styled with Tailwind. Python and Django when there's a backend to build.",
-    skills: ["Nuxt", "Vue", "Tailwind CSS", "Python", "Django"],
+      "Fast, focused products in Next.js and Nuxt, written in TypeScript and styled with Tailwind. Python and Django when there's a backend to build.",
+    skills: ["Next.js", "Nuxt", "Vue", "TypeScript", "JavaScript", "Tailwind CSS", "Python", "Django"],
     proof: ["QR-Codism", "AUIS Flowchart"],
   },
   {
     id: "systems",
     title: "Systems & infrastructure",
     description:
-      "Secure internal systems, containers and version control, and the campus infrastructure people rely on every day.",
-    skills: ["Docker", "Git", "C++"],
+      "Enterprise IT and AV systems, Azure cloud, containers, APIs and version control, plus the AI tooling that speeds it all up.",
+    skills: ["Docker", "Git", "Postman", "Claude Code", "C++"],
     proof: ["AUIS", "KingForce"],
   },
   {
     id: "design",
     title: "Design & 3D",
     description:
-      "I design what I build: interfaces in Figma, assets in Photoshop, worlds and models in Blender and Unreal Engine.",
-    skills: ["Figma", "Photoshop", "Blender", "Unreal Engine"],
+      "I design what I build: interfaces in Figma, assets in Photoshop, video in DaVinci Resolve, worlds and models in Blender and Unreal Engine.",
+    skills: ["Figma", "Photoshop", "DaVinci Resolve", "Blender", "Unreal Engine"],
     proof: ["Every project here"],
   },
 ];

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
 import { HoloCard } from "@/components/cosmos/holo/holo-card";
-import { BlackHoleScene, GalaxyScene, PrismScene } from "@/components/cosmos/scenes";
+import { BlackHoleScene, DeepFieldScene, PrismScene } from "@/components/cosmos/scenes";
 import { socialLinks } from "@/components/socials";
 import {
   capabilities,
@@ -14,6 +14,7 @@ import {
   type TimelineEntry,
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { ParallaxYears } from "./parallax-years";
 import { CopyEmail, Headline, LocalTime, Nav, Reveal, Spotlight } from "./ui";
 
 const platforms = [...new Set(projects.flatMap((p) => p.platforms))];
@@ -240,18 +241,19 @@ function Journey() {
     <section id="journey" className="relative scroll-mt-24">
       <div aria-hidden="true" className="absolute inset-0">
         <div className="sticky top-0 h-[100svh] overflow-hidden">
-          <GalaxyScene />
-          <div className="absolute inset-0 bg-[var(--bg)]/55 md:bg-transparent md:bg-gradient-to-r md:from-[var(--bg)]/70 md:via-transparent md:to-[var(--bg)]/85" />
+          <DeepFieldScene />
+          <div className="absolute inset-0 bg-[var(--bg)]/55 md:bg-transparent md:bg-gradient-to-r md:from-[var(--bg)]/60 md:via-transparent md:to-[var(--bg)]/70" />
         </div>
       </div>
+      <ParallaxYears />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[var(--bg)] to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[var(--bg)] to-transparent" />
       <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-28 md:grid-cols-[5fr_7fr] md:py-40">
         <div className="md:sticky md:top-32 md:self-start">
-          <SectionHead index="03" kicker="Journey" title="It took a while to take shape." />
+          <SectionHead index="03" kicker="Journey" title="The long way here." />
           <Reveal delay={0.1}>
             <p className="-mt-4 max-w-sm text-lg leading-relaxed text-[var(--fg-2)]">
-              Scattered at first, then pulled into orbit: two degrees ranked first in both, then teaching, security software, and now leading IT at AUIS.
+              Every year a little further out: two degrees ranked first in both, then teaching, security software, and now leading IT at AUIS. Scroll to fly through it.
             </p>
           </Reveal>
         </div>
@@ -342,7 +344,7 @@ function Contact() {
             ))}
           </ul>
           <p className="font-mono text-xs text-[var(--fg-3)]">
-            {profile.name} · {profile.location} · <LocalTime /> · Prism, cards, galaxy and black hole rendered live with WebGPU
+            {profile.name} · {profile.location} · <LocalTime /> · Prism, cards, deep field and black hole rendered live with WebGPU
           </p>
         </div>
       </div>

@@ -965,13 +965,16 @@ body {
     0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
-.galaxy-fallback {
+.deepfield-fallback {
   background:
-    radial-gradient(closest-side at 50% 50%, rgb(255 236 210 / 0.35), transparent 30%),
-    conic-gradient(from 20deg at 50% 50%, transparent, rgb(130 150 255 / 0.18), transparent 25%, rgb(200 150 255 / 0.14), transparent 50%, rgb(130 150 255 / 0.18), transparent 75%);
-  -webkit-mask: radial-gradient(closest-side, #000 40%, transparent);
-  mask: radial-gradient(closest-side, #000 40%, transparent);
-  filter: blur(18px);
+    radial-gradient(40% 30% at 30% 35%, rgb(154 107 255 / 0.16), transparent 70%),
+    radial-gradient(35% 28% at 70% 60%, rgb(77 195 255 / 0.12), transparent 70%),
+    radial-gradient(50% 25% at 50% 95%, rgb(255 120 70 / 0.12), transparent 70%),
+    radial-gradient(1px 1px at 20% 30%, #fff8, transparent),
+    radial-gradient(1px 1px at 75% 20%, #fff6, transparent),
+    radial-gradient(1px 1px at 60% 70%, #fff7, transparent),
+    radial-gradient(1px 1px at 35% 80%, #fff5, transparent),
+    var(--bg);
 }
 
 .blackhole-fallback {
