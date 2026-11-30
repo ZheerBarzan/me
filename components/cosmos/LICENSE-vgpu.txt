@@ -1,4 +1,4 @@
-The black-hole and holographic-card renderers in this folder are adapted
+The black-hole renderer in this folder is adapted
 from the vgpu examples (https://github.com/vercel-labs/vgpu), used under this license:
 
 MIT License

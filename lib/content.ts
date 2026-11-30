@@ -12,8 +12,15 @@ export interface Project {
   description: string;
   stack: string[];
   platforms: Platform[];
-  /** Animated preview in /public. */
-  media: string;
+  /** Still snapshot in /public, shown on the project card. */
+  image: string;
+  /**
+   * "cover" for full-bleed screenshots of a live site; "contain" for device
+   * mockups, which sit on the tint.
+   */
+  imageFit: "cover" | "contain";
+  /** Animated preview in /public, shown on the case study page if present. */
+  media?: string;
   /** Background the preview was captured on, used behind it while it loads. */
   tint: string;
   year?: string;
@@ -173,6 +180,21 @@ function order(entry: TimelineEntry) {
 
 export const projects: Project[] = [
   {
+    slug: "nightfm",
+    name: "nightFM",
+    summary: "A music player that lights up a building, one window at a time.",
+    description:
+      "Drop a track and watch an apartment block come alive: every window is a little room, and the lights flicker on and off with the music. A small, quiet visualiser for late-night listening.",
+    stack: ["Next.js", "TypeScript", "Web Audio API"],
+    platforms: ["web"],
+    image: "/images/Projects/shots/nightfm.jpg",
+    imageFit: "cover",
+    tint: "#000000",
+    links: {
+      live: "https://nightfm.zheerbarzan.dev/",
+    },
+  },
+  {
     slug: "qr-codism",
     name: "QR-Codism",
     summary: "A QR code generator and scanner with a neumorphic interface.",
@@ -180,6 +202,8 @@ export const projects: Project[] = [
       "Generate QR codes for links and Wi-Fi networks, export them as images, and scan codes straight from the camera, all wrapped in a soft neumorphic interface that works on any screen.",
     stack: ["Nuxt", "Vue", "Tailwind CSS"],
     platforms: ["web"],
+    image: "/images/Projects/shots/qr-codism.jpg",
+    imageFit: "contain",
     media: "/images/Projects/qrcodism.gif",
     tint: "#2093f1",
     links: {
@@ -195,6 +219,8 @@ export const projects: Project[] = [
       "Capture real objects as 3D models with photogrammetry and the iPhone's LiDAR sensor, then browse and preview the scans with RealityKit.",
     stack: ["Swift", "SwiftUI", "Core Data", "RealityKit"],
     platforms: ["ios"],
+    image: "/images/Projects/shots/project-medusa.jpg",
+    imageFit: "contain",
     media: "/images/Projects/project_Medusa.gif",
     tint: "#f24235",
     // TODO(zheer): real App Store link (the old one was a placeholder).
@@ -208,6 +234,8 @@ export const projects: Project[] = [
       "Plan a degree semester by semester: every course laid out on one board, so it's clear what's done and what's left.",
     stack: ["Nuxt", "Tailwind CSS"],
     platforms: ["web"],
+    image: "/images/Projects/shots/auis-flowchart.jpg",
+    imageFit: "contain",
     media: "/images/Projects/AUIS_Flowchart.gif",
     tint: "#2595f1",
     links: {
@@ -222,6 +250,8 @@ export const projects: Project[] = [
       "Track daily habits and watch streaks fill a GitHub-style heatmap. Everything is stored on device, so it's fast and private.",
     stack: ["Flutter", "Dart", "Local storage"],
     platforms: ["ios", "android"],
+    image: "/images/Projects/shots/habitology.jpg",
+    imageFit: "contain",
     media: "/images/Projects/habitology.gif",
     tint: "#ffe05a",
     // TODO(zheer): real App Store / Play Store links (the old ones were placeholders).
@@ -235,6 +265,8 @@ export const projects: Project[] = [
       "How many of the world's flags do you know? A quick, replayable quiz game built once in Flutter and shipped to web and mobile.",
     stack: ["Flutter", "Dart"],
     platforms: ["web", "ios", "android"],
+    image: "/images/Projects/shots/flagology.jpg",
+    imageFit: "cover",
     media: "/images/Projects/flagology.gif",
     tint: "#81da5b",
     // TODO(zheer): real App Store / Play Store links (the old ones were placeholders).
@@ -322,7 +354,7 @@ export const capabilities: Capability[] = [
     description:
       "Fast, focused products in Next.js and Nuxt, written in TypeScript and styled with Tailwind. Python and Django when there's a backend to build.",
     skills: ["Next.js", "Nuxt", "Vue", "TypeScript", "JavaScript", "Tailwind CSS", "Python", "Django"],
-    proof: ["QR-Codism", "AUIS Flowchart"],
+    proof: ["nightFM", "QR-Codism", "AUIS Flowchart"],
   },
   {
     id: "systems",

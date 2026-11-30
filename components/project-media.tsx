@@ -21,7 +21,7 @@ export function ProjectMedia({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={project.media}
+        src={project.media ?? project.image}
         alt={`${project.name} preview`}
         loading={eager ? "eager" : "lazy"}
         decoding="async"

@@ -956,15 +956,6 @@ body {
   box-shadow: 0 0 24px rgb(154 107 255 / 0.35);
 }
 
-.holo-fallback {
-  background:
-    radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / 0.04), transparent 60%),
-    linear-gradient(180deg, #121419, #0d0f13);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 30px 60px -30px rgb(0 0 0 / 0.8);
-}
-
 .blackhole-fallback {
   background:
     radial-gradient(closest-side at 72% 50%, #000 34%, rgb(255 170 90 / 0.55) 40%, rgb(255 120 60 / 0.18) 52%, transparent 70%),

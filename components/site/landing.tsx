@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
-import { HoloCard } from "@/components/cosmos/holo/holo-card";
+import Image from "next/image";
+import Link from "next/link";
 import { BlackHoleScene, PrismScene } from "@/components/cosmos/scenes";
 import { socialLinks } from "@/components/socials";
 import {
@@ -9,6 +10,7 @@ import {
   profile,
   projects,
   skills,
+  type Project,
   type Skill,
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -206,25 +208,59 @@ function Work() {
         index="02"
         kicker="Selected work"
         title="Light, pressed into things."
-        lede="Every project is a card. Move over one to catch the light, then open it for the full story."
+        lede="Things I designed, built and shipped. Open one for the full story."
       />
-      <ul className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
-          <Reveal as="li" key={project.slug} delay={(i % 3) * 0.08} className={cn(i % 3 === 1 && "lg:translate-y-16")}>
-            <HoloCard
-              href={`/work/${project.slug}`}
-              lettering={{
-                index: String(i + 1).padStart(2, "0"),
-                name: project.name,
-                platforms: project.platforms.map((p) => platformLabel[p]).join(" · "),
-                summary: project.summary,
-                stack: project.stack.join(" · "),
-              }}
-            />
+          <Reveal as="li" key={project.slug} delay={(i % 3) * 0.08}>
+            <ProjectCard project={project} index={i} />
           </Reveal>
         ))}
       </ul>
     </section>
+  );
+}
+
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const host = project.links.live && new URL(project.links.live).host;
+  return (
+    <Link href={`/work/${project.slug}`} className="group flex flex-col gap-5 outline-none">
+      <div
+        className="relative aspect-[16/10] overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] ring-1 ring-[var(--line-strong)] transition-[box-shadow] duration-500 group-hover:shadow-[0_40px_90px_-30px_rgb(107_92_255/0.45)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--fg)]"
+        style={{ backgroundColor: project.tint }}
+      >
+        <Image
+          src={project.image}
+          alt={`${project.name} screenshot`}
+          fill
+          sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+          className={cn(
+            "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+            project.imageFit === "cover" ? "object-cover object-top" : "object-contain"
+          )}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]" />
+        {host && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] tracking-wide text-white/80 backdrop-blur-md">
+            {host}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col gap-2 px-1">
+        <p className="eyebrow">
+          <span className="text-[var(--fg)]">{String(index + 1).padStart(2, "0")}</span> / {project.platforms.map((p) => platformLabel[p]).join(" · ")}
+        </p>
+        <h3 className="flex items-center justify-between gap-3 text-2xl font-medium tracking-[-0.02em]">
+          {project.name}
+          <ArrowUpRight
+            className="size-5 shrink-0 text-[var(--fg-3)] transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--fg)]"
+            aria-hidden="true"
+          />
+        </h3>
+        <p className="text-[15px] leading-relaxed text-[var(--fg-2)]">{project.summary}</p>
+        <p className="mt-1 font-mono text-[11px] tracking-wide text-[var(--fg-3)] uppercase">{project.stack.join(" · ")}</p>
+      </div>
+    </Link>
   );
 }
 
