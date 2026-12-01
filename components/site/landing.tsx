@@ -15,9 +15,15 @@ import {
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Journey } from "./journey";
-import { CopyEmail, Headline, LocalTime, Nav, Reveal, Spotlight } from "./ui";
+import { CopyEmail, LocalTime, Nav, Reveal, Spotlight, TerminalHeadline } from "./ui";
 
 const platforms = [...new Set(projects.flatMap((p) => p.platforms))];
+
+const heroSession = [
+  { command: "whoami" },
+  { output: "software engineer" },
+  { command: "build --everything", highlight: "--everything" },
+];
 
 const stats = [
   { value: "1st", suffix: "×2", label: "Ranked first in my department, BSc and MSc" },
@@ -64,10 +70,10 @@ function Hero() {
           </span>
         </Reveal>
 
-        <Headline
-          text={profile.headline}
-          highlight="calm, fast"
-          className="max-w-[14ch] text-[clamp(44px,8.4vw,124px)] leading-[0.92] font-medium tracking-[-0.045em] text-balance"
+        <TerminalHeadline
+          lines={heroSession}
+          label={`${profile.name}, software engineer. ${profile.headline}`}
+          className="text-[clamp(24px,6.4vw,88px)] leading-[1.18] font-semibold tracking-[-0.04em]"
         />
 
         <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1fr_auto] md:items-end">

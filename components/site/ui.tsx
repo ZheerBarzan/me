@@ -36,26 +36,80 @@ export function Reveal({
   );
 }
 
-/** The hero's headline, one word at a time. */
-export function Headline({ text, highlight, className }: { text: string; highlight: string; className?: string }) {
+type TerminalLine = { command?: string; output?: string; highlight?: string };
+
+/** Per-step timings for the typed hero, in ms. */
+const TYPE_START = 500;
+const TYPE_CHAR = 60;
+const TYPE_PAUSE = 380;
+
+/**
+ * The hero's headline as a shell session: commands type out character by
+ * character, their output lands whole. Untyped text is laid out but invisible,
+ * so nothing reflows while it types.
+ */
+export function TerminalHeadline({ lines, label, className }: { lines: TerminalLine[]; label: string; className?: string }) {
   const reduce = useReducedMotion();
-  const words = text.split(" ");
-  const marked = new Set(highlight.split(" "));
+  const [shown, setShown] = useState<number[]>(() => lines.map(() => 0));
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (reduce) return;
+    const full = lines.map((l) => (l.command ?? l.output ?? "").length);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const counts = lines.map(() => 0);
+    let at = TYPE_START;
+    const commit = () => {
+      const snapshot = [...counts];
+      timers.push(setTimeout(() => setShown(snapshot), at));
+    };
+    lines.forEach((line, i) => {
+      if (line.command) {
+        for (let c = 1; c <= full[i]; c++) {
+          counts[i] = c;
+          at += TYPE_CHAR;
+          commit();
+        }
+      } else {
+        counts[i] = full[i];
+        commit();
+      }
+      at += TYPE_PAUSE;
+    });
+    timers.push(setTimeout(() => setDone(true), at));
+    return () => timers.forEach(clearTimeout);
+  }, [lines, reduce]);
+
+  // With reduced motion the whole session is shown at once.
+  const visible = reduce ? lines.map((l) => (l.command ?? l.output ?? "").length) : shown;
+  // The caret sits on the line being typed, and on the last line once finished.
+  let active = 0;
+  visible.forEach((n, i) => n > 0 && (active = i));
+  if (reduce || done) active = lines.length - 1;
+
   return (
-    <h1 className={className} aria-label={text}>
-      {words.map((word, i) => (
-        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span
-            className={cn("inline-block", marked.has(word) && "text-iridescent")}
-            initial={reduce ? false : { y: "105%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1.1, delay: 0.15 + i * 0.06, ease }}
-          >
-            {word}
-            {i < words.length - 1 && " "}
-          </motion.span>
-        </span>
-      ))}
+    <h1 className={cn("font-[family-name:var(--font-terminal)]", className)}>
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true" className="block">
+        {lines.map((line, i) => {
+          const text = line.command ?? line.output ?? "";
+          const cut = line.highlight ? text.indexOf(line.highlight) : -1;
+          const typed = text.slice(0, visible[i]);
+          return (
+            <span key={i} className="block whitespace-pre">
+              {line.command !== undefined && <span className="font-normal text-[var(--fg-3)]">$ </span>}
+              {cut < 0 ? typed : (
+                <>
+                  {typed.slice(0, cut)}
+                  <span className="text-iridescent">{typed.slice(cut)}</span>
+                </>
+              )}
+              {i === active && <span className="terminal-caret" />}
+              <span className="invisible">{text.slice(visible[i])}</span>
+            </span>
+          );
+        })}
+      </span>
     </h1>
   );
 }
