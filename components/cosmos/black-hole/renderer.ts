@@ -47,6 +47,7 @@ export function createRenderer({ canvas }: RendererOptions) {
     centerFade: settings.centerFade,
   };
   const mobileQuery = window.matchMedia(MOBILE_QUERY);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const applyResponsiveLayout = () => {
     Object.assign(
       settings,
@@ -93,21 +94,24 @@ export function createRenderer({ canvas }: RendererOptions) {
   const onLayoutChange = () => {
     applyResponsiveLayout();
     forceBake = true;
+    reconcileLoop();
   };
   mobileQuery.addEventListener("change", onLayoutChange);
+  reducedMotion.addEventListener("change", reconcileLoop);
+
+  const setPointerX = (x: number) => {
+    if (x === pointerXNormalized) return;
+    pointerXNormalized = x;
+    if (reducedMotion.matches && settings.mouseYaw > 0) reconcileLoop();
+  };
 
   const onPointerMove = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
     const width = Math.max(window.innerWidth, 1);
-    pointerXNormalized = Math.min(
-      1,
-      Math.max(-1, (event.clientX / width) * 2 - 1)
-    );
+    setPointerX(Math.min(1, Math.max(-1, (event.clientX / width) * 2 - 1)));
   };
 
-  const recenterPointer = () => {
-    pointerXNormalized = 0;
-  };
+  const recenterPointer = () => setPointerX(0);
   const onPointerOut = (event: PointerEvent) => {
     if (event.relatedTarget === null) recenterPointer();
   };
@@ -147,6 +151,11 @@ export function createRenderer({ canvas }: RendererOptions) {
         } catch (error) {
           handleFailure(error);
         }
+        // Retain the submitted frame until a visible change wakes the loop.
+        if (reducedMotion.matches) {
+          loop = undefined;
+          return;
+        }
       }
       if (!stopped) frameHandle = requestAnimationFrame(tick);
     };
@@ -176,7 +185,7 @@ export function createRenderer({ canvas }: RendererOptions) {
       effects,
       targets,
       settings,
-      advanceAnimationTime(now),
+      reducedMotion.matches ? animationTime : advanceAnimationTime(now),
       advanceSceneYaw(now)
     );
     renderChain(frame, effects, targets, surface, runBake);
@@ -194,8 +203,9 @@ export function createRenderer({ canvas }: RendererOptions) {
         : Math.min(Math.max((now - lastYawAt) / 1000, 0), MAX_FRAME_DT_S);
     lastYawAt = now;
     const target = pointerXNormalized * Math.max(0, settings.mouseYaw);
-    currentSceneYaw +=
-      (target - currentSceneYaw) * (1 - Math.exp(-dt / SCENE_YAW_TAU_S));
+    currentSceneYaw = reducedMotion.matches
+      ? target
+      : currentSceneYaw + (target - currentSceneYaw) * (1 - Math.exp(-dt / SCENE_YAW_TAU_S));
     return currentSceneYaw;
   };
 
@@ -221,6 +231,7 @@ export function createRenderer({ canvas }: RendererOptions) {
       targets = nextTargets;
       destroyTargets(previousTargets);
       forceBake = true;
+      reconcileLoop();
     } catch (error) {
       handleFailure(error);
     }
@@ -247,6 +258,8 @@ export function createRenderer({ canvas }: RendererOptions) {
     intersection?.disconnect();
     if (typeof window !== "undefined") {
       mobileQuery.removeEventListener("change", onLayoutChange);
+      reducedMotion.removeEventListener("change", reconcileLoop);
+      window.removeEventListener("resize", measure);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerout", onPointerOut);
       window.removeEventListener("blur", recenterPointer);
@@ -279,7 +292,8 @@ export function createRenderer({ canvas }: RendererOptions) {
       typeof ResizeObserver === "undefined"
         ? undefined
         : new ResizeObserver(measure);
-    observer?.observe(canvas);
+    if (observer) observer.observe(canvas);
+    else window.addEventListener("resize", measure);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut, { passive: true });
     window.addEventListener("blur", recenterPointer);
