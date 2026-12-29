@@ -829,6 +829,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Override Motion's inline starting styles even if scripts never arrive. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
   .terminal-caret {
     animation: none;
   }

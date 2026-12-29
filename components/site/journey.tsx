@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
 import { achievements, career, education, type TimelineEntry } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useHydratedReducedMotion } from "./use-reduced-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const newestFirst = (a: TimelineEntry, b: TimelineEntry) => b.sortYear - a.sortYear;
@@ -52,14 +53,16 @@ export function Journey() {
 }
 
 function Heading() {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   return (
     <motion.div
+      data-reveal=""
       className="mb-14 grid gap-6 md:mb-20 md:grid-cols-2 md:items-end"
       initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      animate={reduce ? { opacity: 1, y: 0 } : undefined}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, ease }}
+      transition={reduce ? { duration: 0 } : { duration: 0.9, ease }}
     >
       <div>
         <p className="eyebrow mb-5">
@@ -88,7 +91,7 @@ function Column({
   glow: string;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   // The rail fills as the column scrolls through the middle of the screen.
   const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 75%", "end 55%"] });
   const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
@@ -118,26 +121,29 @@ function Column({
 }
 
 function Entry({ entry, index, glow }: { entry: TimelineEntry; index: number; glow: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const award = entry.kind === "education" ? awardFor(entry) : undefined;
   const current = /now/i.test(entry.period);
 
   return (
     <motion.li
+      data-reveal=""
       className="relative"
       initial={reduce ? false : { opacity: 0, x: 24 }}
-      whileInView={{ opacity: 1, x: 0 }}
+      animate={reduce ? { opacity: 1, x: 0 } : undefined}
+      whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.7, delay: index * 0.06, ease }}
+      transition={reduce ? { duration: 0 } : { duration: 0.7, delay: index * 0.06, ease }}
     >
       {/* Node on the rail; lights up once its card is in view. */}
       <motion.span
         aria-hidden="true"
         className="absolute top-6 -left-8 size-[15px] rounded-full border-[3px] border-[var(--bg)]"
         initial={reduce ? false : { backgroundColor: "#2a2e38", boxShadow: "0 0 0 0 transparent" }}
-        whileInView={{ backgroundColor: glow, boxShadow: `0 0 14px ${glow}` }}
+        animate={reduce ? { backgroundColor: glow, boxShadow: `0 0 14px ${glow}` } : undefined}
+        whileInView={reduce ? undefined : { backgroundColor: glow, boxShadow: `0 0 14px ${glow}` }}
         viewport={{ once: true, margin: "0px 0px -35% 0px" }}
-        transition={{ duration: 0.5 }}
+        transition={reduce ? { duration: 0 } : { duration: 0.5 }}
       />
       <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]/90 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-[var(--line-strong)] md:p-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-[var(--fg-3)]">
@@ -172,7 +178,7 @@ function Entry({ entry, index, glow }: { entry: TimelineEntry; index: number; gl
  * (parallax) without ever competing with the cards.
  */
 function Backdrop({ progress }: { progress: MotionValue<number> }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const still = Boolean(reduce);
   const far = useTransform(progress, [0, 1], still ? [0, 0] : [120, -120]);
   const mid = useTransform(progress, [0, 1], still ? [0, 0] : [260, -260]);
