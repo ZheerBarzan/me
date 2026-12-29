@@ -374,6 +374,13 @@ export const capabilities: Capability[] = [
   },
 ];
 
+/** Match the symbol in /toolkit.svg to its source filename. */
+export function skillIconId(skill: Skill) {
+  const match = /^\/icons\/([\w-]+)\.svg$/.exec(skill.icon);
+  if (!match) throw new Error(`Invalid toolkit icon: ${skill.icon}`);
+  return match[1];
+}
+
 /** Look up a skill (icon and all) by name. */
 export function getSkill(name: string) {
   return skills.find((skill) => skill.name === name);

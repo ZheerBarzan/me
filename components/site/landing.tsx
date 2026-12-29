@@ -9,6 +9,7 @@ import {
   platformLabel,
   profile,
   projects,
+  skillIconId,
   skills,
   type Project,
   type Skill,
@@ -97,9 +98,9 @@ function Hero() {
 
 function SkillIcon({ skill, className }: { skill: Skill; className?: string }) {
   return (
-    // SVG logos: next/image adds nothing here.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={skill.icon} alt="" width={20} height={20} className={cn("size-5 shrink-0", skill.mono && "invert", className)} />
+    <svg aria-hidden="true" width={20} height={20} className={cn("size-5 shrink-0", skill.mono && "invert", className)}>
+      <use href={`/toolkit.svg#${skillIconId(skill)}`} />
+    </svg>
   );
 }
 
