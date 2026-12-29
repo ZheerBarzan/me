@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { watchCanvas } from "@/components/canvas-loop";
 import { cn } from "@/lib/utils";
 
 type Vec2 = [number, number];
@@ -65,7 +66,9 @@ export function LightField({
         let energy = 0;
         let lastMove = 0;
         const onMove = (event: PointerEvent) => {
+          if (!loop.visible) return;
           const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           const x = (event.clientX - rect.left) / rect.width;
           const y = (event.clientY - rect.top) / rect.height;
           if (y < -0.2 || y > 1.2) return;
@@ -74,19 +77,23 @@ export function LightField({
           target[1] = y;
           energy = Math.min(1, energy + speed * 6);
           lastMove = performance.now();
+          if (reduce && speed > 0) loop.wake();
         };
-        window.addEventListener("pointermove", onMove, { passive: true });
 
-        let loop: { stop(): void } | undefined;
-        const run = () => {
-          loop?.stop();
-          loop = frameLoop(
+        const loop = watchCanvas(canvas, reduce, (pause) =>
+          frameLoop(
             gpu,
             (frame) => {
               const k = Math.min(1, time.deltaTime * 4);
               pointer[0] += (target[0] - pointer[0]) * k;
               pointer[1] += (target[1] - pointer[1]) * k;
               if (performance.now() - lastMove > 120) energy *= 1 - Math.min(1, time.deltaTime * 1.6);
+              if (reduce && energy < 0.0001 && Math.hypot(target[0] - pointer[0], target[1] - pointer[1]) < 0.0001) {
+                pointer[0] = target[0];
+                pointer[1] = target[1];
+                energy = 0;
+                pause();
+              }
               field.set({
                 params: {
                   resolution: [canvas.width, canvas.height],
@@ -101,21 +108,14 @@ export function LightField({
               frame.pass(output, field);
             },
             { fps: reduce ? 4 : 60 }
-          );
-        };
-        const pause = () => {
-          loop?.stop();
-          loop = undefined;
-        };
-
-        const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? run() : pause()));
-        observer.observe(canvas);
+          )
+        );
+        window.addEventListener("pointermove", onMove, { passive: true });
         setLive(true);
 
         cleanup = () => {
-          observer.disconnect();
           window.removeEventListener("pointermove", onMove);
-          pause();
+          loop.dispose();
           gpu.dispose();
         };
       } catch (error) {
