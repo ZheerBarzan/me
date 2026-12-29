@@ -56,6 +56,7 @@ function Heading() {
   const reduce = useHydratedReducedMotion();
   return (
     <motion.div
+      data-reveal=""
       className="mb-14 grid gap-6 md:mb-20 md:grid-cols-2 md:items-end"
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={reduce ? { opacity: 1, y: 0 } : undefined}
@@ -126,6 +127,7 @@ function Entry({ entry, index, glow }: { entry: TimelineEntry; index: number; gl
 
   return (
     <motion.li
+      data-reveal=""
       className="relative"
       initial={reduce ? false : { opacity: 0, x: 24 }}
       animate={reduce ? { opacity: 1, x: 0 } : undefined}

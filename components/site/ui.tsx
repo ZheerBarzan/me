@@ -26,6 +26,7 @@ export function Reveal({
   const Tag = motion[as];
   return (
     <Tag
+      data-reveal=""
       className={className}
       initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }}
       animate={reduce ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
@@ -106,8 +107,16 @@ export function TerminalHeadline({ lines, label, className }: { lines: TerminalL
                   <span className="text-iridescent">{typed.slice(cut)}</span>
                 </>
               )}
-              {i === active && <span className="terminal-caret" />}
-              <span className="invisible">{text.slice(visible[i])}</span>
+              {i === active && <span className={cn("terminal-caret", !reduce && "motion-reduce:hidden!")} />}
+              {/* With reduced motion, show the server text before hydration. */}
+              <span className="invisible motion-reduce:visible">
+                {cut >= 0 && !typed ? (
+                  <>
+                    {text.slice(0, cut)}
+                    <span className="text-iridescent">{text.slice(cut)}</span>
+                  </>
+                ) : text.slice(visible[i])}
+              </span>
             </span>
           );
         })}
