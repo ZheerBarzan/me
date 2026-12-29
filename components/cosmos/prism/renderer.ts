@@ -1,4 +1,5 @@
 import type { Gpu } from "vgpu";
+import { watchCanvas } from "@/components/canvas-loop";
 
 /**
  * Hero prism. Lays the prism out to suit the canvas shape (right of the text
@@ -31,20 +32,22 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
     let steer = 0;
     const onMove = (event: PointerEvent) => {
       targetY = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      if (reduce && targetY !== steer) loop.wake();
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
 
     const time = clock(context);
     let intro = reduce ? 1 : 0;
-    let loop: { stop(): void } | undefined;
-    const run = () => {
-      loop?.stop();
-      loop = frameLoop(
+    const loop = watchCanvas(canvas, reduce, (pause) =>
+      frameLoop(
         context,
         (frame) => {
           const dt = Math.min(time.deltaTime, 0.1);
           intro = Math.min(1, intro + dt / 1.6);
           steer += (targetY - steer) * Math.min(1, dt * 3);
+          if (reduce && Math.abs(targetY - steer) < 0.0001) {
+            steer = targetY;
+            pause();
+          }
           const width = canvas.width;
           const height = Math.max(canvas.height, 1);
           const aspect = width / height;
@@ -64,19 +67,13 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
           frame.pass(output, prism);
         },
         { fps: reduce ? 10 : 60 }
-      );
-    };
-    const pause = () => {
-      loop?.stop();
-      loop = undefined;
-    };
-    const visibility = new IntersectionObserver(([entry]) => (entry?.isIntersecting ? run() : pause()));
-    visibility.observe(canvas);
+      )
+    );
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     cleanup = () => {
-      visibility.disconnect();
       window.removeEventListener("pointermove", onMove);
-      pause();
+      loop.dispose();
     };
   })();
 
