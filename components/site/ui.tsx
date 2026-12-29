@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { profile } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useHydratedReducedMotion } from "./use-reduced-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -21,15 +22,16 @@ export function Reveal({
   className?: string;
   as?: "div" | "li" | "section" | "h2" | "p";
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const Tag = motion[as];
   return (
     <Tag
       className={className}
       initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      animate={reduce ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, delay, ease }}
+      transition={reduce ? { duration: 0 } : { duration: 0.9, delay, ease }}
     >
       {children}
     </Tag>
@@ -49,7 +51,7 @@ const TYPE_PAUSE = 380;
  * so nothing reflows while it types.
  */
 export function TerminalHeadline({ lines, label, className }: { lines: TerminalLine[]; label: string; className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const [shown, setShown] = useState<number[]>(() => lines.map(() => 0));
   const [done, setDone] = useState(false);
 
