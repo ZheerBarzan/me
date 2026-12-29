@@ -205,12 +205,13 @@ export function createRenderer({ canvas }: RendererOptions) {
     pendingSize = undefined;
     if (disposed || !size || !gpu || !api || !effects || !targets || !surface)
       return;
+    const width = Math.max(1, Math.round(size.width));
+    const height = Math.max(1, Math.round(size.height));
+    // The first ResizeObserver notification usually matches the prewarmed targets.
+    if (targets.gbuffer.size[0] === width && targets.gbuffer.size[1] === height) return;
     try {
       const previousTargets = targets;
-      const nextTargets = createTargets(api, gpu, [
-        Math.max(1, Math.round(size.width)),
-        Math.max(1, Math.round(size.height)),
-      ]);
+      const nextTargets = createTargets(api, gpu, [width, height]);
       try {
         setBindings(effects, nextTargets);
         setPostUniforms(effects, nextTargets, settings);

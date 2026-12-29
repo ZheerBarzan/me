@@ -19,11 +19,13 @@ export type RendererFactory = () => Promise<{
  */
 export function GpuCanvas({
   load,
+  defer = false,
   fallback,
   className,
   label,
 }: {
   load: RendererFactory;
+  defer?: boolean;
   fallback?: ReactNode;
   className?: string;
   label?: string;
@@ -36,25 +38,47 @@ export function GpuCanvas({
     if (!canvas || !("gpu" in navigator)) return;
     let cancelled = false;
     let renderer: CanvasRenderer | undefined;
-    load()
-      .then((module) => {
+    let observer: IntersectionObserver | undefined;
+    let fadeFrame = 0;
+
+    const start = async () => {
+      try {
+        const { createRenderer } = await load();
         if (cancelled) return;
-        renderer = module.createRenderer({ canvas });
-        return renderer.ready.then(() => {
-          // Give the first frame a moment to land before fading in.
-          if (!cancelled) requestAnimationFrame(() => requestAnimationFrame(() => setLive(true)));
+        renderer = createRenderer({ canvas });
+        await renderer.ready;
+        if (cancelled) return;
+        // Give the first frame a moment to land before fading in.
+        fadeFrame = requestAnimationFrame(() => {
+          fadeFrame = requestAnimationFrame(() => setLive(true));
         });
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         console.warn("WebGPU effect unavailable, showing the fallback.", error);
         if (!cancelled) setLive(false);
         renderer?.dispose();
-      });
+      }
+    };
+
+    if (defer && typeof IntersectionObserver !== "undefined") {
+      // Start once, with room to fetch and compile shaders before scrolling into view.
+      observer = new IntersectionObserver((entries) => {
+        if (cancelled || !observer || !entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        observer = undefined;
+        void start();
+      }, { rootMargin: "900px 0px" });
+      observer.observe(canvas);
+    } else {
+      void start();
+    }
+
     return () => {
       cancelled = true;
+      observer?.disconnect();
+      cancelAnimationFrame(fadeFrame);
       renderer?.dispose();
     };
-  }, [load]);
+  }, [load, defer]);
 
   return (
     <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden={label ? undefined : true}>
