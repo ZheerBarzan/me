@@ -1,3 +1,5 @@
+import shader from "./prism.wgsl";
+import rayShader from "./rays.wgsl";
 import type { Gpu } from "vgpu";
 
 /**
@@ -11,10 +13,8 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
   let cleanup = () => {};
 
   const ready = (async () => {
-    const [{ init, effect, surface, frameLoop, clock }, { default: shader }] = await Promise.all([
-      import("vgpu"),
-      import("./prism.wgsl"),
-    ]);
+    const { init, effect, surface, frameLoop, clock, target } = await import("vgpu");
+    if (disposed) return;
     const context = await init();
     if (disposed) {
       context.dispose();
@@ -22,8 +22,15 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
     }
     gpu = context;
     const output = surface(context, canvas, { dpr: [1, 1.75] });
+    // One texel per wavelength (SAMPLES in geometry.wgsl). Preserve f32 precision.
+    const rays = target(context, {
+      size: [24, 1],
+      colors: [{ format: "rgba32float" }, { format: "rgba32float" }],
+    });
+    const trace = effect(context, rayShader);
     const prism = effect(context, shader);
-    await prism.compile(output);
+    prism.set({ paths: rays.colors[0], tints: rays.colors[1] });
+    await Promise.all([trace.compile(rays), prism.compile(output)]);
     if (disposed) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,7 +56,7 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
           const height = Math.max(canvas.height, 1);
           const aspect = width / height;
           const wide = aspect > 1.05;
-          prism.set({
+          const uniforms = {
             params: {
               resolution: [width, height],
               center: wide ? [aspect * 0.4, 0.12] : [aspect * 0.12, 0.64],
@@ -60,7 +67,10 @@ export function createRenderer({ canvas }: { canvas: HTMLCanvasElement }) {
               time: reduce ? 4 : time.time,
               intro: 1 - Math.pow(1 - intro, 3),
             },
-          });
+          };
+          trace.set(uniforms);
+          prism.set(uniforms);
+          frame.pass(rays, trace);
           frame.pass(output, prism);
         },
         { fps: reduce ? 10 : 60 }

@@ -1,66 +1,12 @@
-// A glass prism splitting a white beam into its spectrum.
-//
-// Real (if exaggerated) optics: the beam refracts into the glass with a
-// wavelength-dependent index (Cauchy's equation), crosses it, and refracts
-// out again. Every pixel traces the same handful of rays, so the geometry is
-// exact at any resolution; the beams are then drawn as soft lines with a
-// little haze and lit dust around them.
-
-struct Params {
-  resolution: vec2f,
-  // Prism centre and circumradius, in centred space (screen height = 2).
-  center: vec2f,
-  radius: f32,
-  rotation: f32,
-  // Slope of the incoming beam (steered by the pointer).
-  slope: f32,
-  // 0..1 along the left face where the beam enters.
-  entry: f32,
-  time: f32,
-  // 0..1, fades the whole scene in.
-  intro: f32,
-}
+// Draw the prism and its beams from the 24 shared optical paths.
+import { Params, SAMPLES, cross2, prismGeometry } from "./geometry.wgsl";
 
 @group(0) @binding(0) var<uniform> params: Params;
-
-const SAMPLES = 24;
-
-fn cross2(a: vec2f, b: vec2f) -> f32 {
-  return a.x * b.y - a.y * b.x;
-}
+@group(0) @binding(1) var paths: texture_2d<f32>;
+@group(0) @binding(2) var tints: texture_2d<f32>;
 
 fn hash(p: vec2f) -> f32 {
   return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
-}
-
-// Smooth visible-spectrum response for a wavelength in micrometres.
-fn spectrum(wavelength: f32) -> vec3f {
-  let response = (vec3f(wavelength) - vec3f(0.605, 0.540, 0.455)) / vec3f(0.05, 0.042, 0.035);
-  return exp(-0.5 * response * response);
-}
-
-// Ray (o, d) against segment a-b: (t along the ray, hit?).
-fn hitSegment(o: vec2f, d: vec2f, a: vec2f, b: vec2f) -> vec2f {
-  let e = b - a;
-  let denom = cross2(d, e);
-  if (abs(denom) < 1e-6) {
-    return vec2f(0.0, 0.0);
-  }
-  let t = cross2(a - o, e) / denom;
-  let u = cross2(a - o, d) / denom;
-  if (t > 1e-4 && u >= 0.0 && u <= 1.0) {
-    return vec2f(t, 1.0);
-  }
-  return vec2f(0.0, 0.0);
-}
-
-fn outwardNormal(a: vec2f, b: vec2f, center: vec2f) -> vec2f {
-  let e = normalize(b - a);
-  var n = vec2f(e.y, -e.x);
-  if (dot(n, (a + b) * 0.5 - center) < 0.0) {
-    n = -n;
-  }
-  return n;
 }
 
 // Distance from p to the segment a-b.
@@ -98,22 +44,14 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let p = (uv - 0.5) * vec2f(aspect, -1.0) * 2.0;
   let px = 2.0 / res.y;
 
-  // Prism vertices: an equilateral triangle, apex up, slowly breathing.
-  let angle = params.rotation + sin(params.time * 0.25) * 0.02;
-  let cs = cos(angle);
-  let sn = sin(angle);
-  let rot = mat2x2f(cs, sn, -sn, cs);
+  let geometry = prismGeometry(params);
+  let apex = geometry.apex;
+  let left = geometry.left;
+  let right = geometry.right;
+  let entryPoint = geometry.entryPoint;
+  let source = entryPoint - geometry.incoming * 20.0;
   let c = params.center;
   let r = params.radius;
-  let apex = c + rot * vec2f(0.0, r);
-  let left = c + rot * vec2f(-0.8660254, -0.5) * r;
-  let right = c + rot * vec2f(0.8660254, -0.5) * r;
-
-  // Incoming white beam, aimed at a point on the left face.
-  let entryPoint = mix(left, apex, params.entry);
-  let incoming = normalize(vec2f(1.0, params.slope));
-  let source = entryPoint - incoming * 20.0;
-  let nLeft = outwardNormal(left, apex, c);
 
   var light = vec3f(0.0);
   let intro = params.intro;
@@ -122,38 +60,24 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let inDistance = segmentDistance(p, source, entryPoint);
   light += vec3f(1.0, 0.98, 0.96) * beam(inDistance, 0.006 + px) * 1.1;
 
-  // Trace every wavelength through the glass and out the other side.
+  // The ray geometry is shared, but distances and beam intensities vary per pixel.
   var spectral = vec3f(0.0);
   var balance = vec3f(0.0);
   var inside = 0.0;
   var exitGlow = 0.0;
   for (var i = 0; i < SAMPLES; i++) {
-    let k = (f32(i) + 0.5) / f32(SAMPLES);
-    let wavelength = mix(0.40, 0.70, k);
-    let tint = spectrum(wavelength);
-    balance += tint;
-    // Cauchy's equation, with the dispersion turned up for drama.
-    let ior = 1.38 + 0.034 / (wavelength * wavelength);
-
-    let refracted = refract(incoming, nLeft, 1.0 / ior);
-    // Where does it leave the glass: the right face or the base?
-    let hitRight = hitSegment(entryPoint, refracted, apex, right);
-    let hitBase = hitSegment(entryPoint, refracted, left, right);
-    var exitPoint = entryPoint;
-    var exitNormal = vec2f(0.0);
-    if (hitRight.y > 0.5) {
-      exitPoint = entryPoint + refracted * hitRight.x;
-      exitNormal = outwardNormal(apex, right, c);
-    } else if (hitBase.y > 0.5) {
-      exitPoint = entryPoint + refracted * hitBase.x;
-      exitNormal = outwardNormal(left, right, c);
-    } else {
+    let coord = vec2i(i, 0);
+    let tint = textureLoad(tints, coord, 0);
+    balance += tint.rgb;
+    if (tint.a == 0.0) {
       continue;
     }
 
+    let path = textureLoad(paths, coord, 0);
+    let exitPoint = path.xy;
+    let outgoing = path.zw;
     inside += beam(segmentDistance(p, entryPoint, exitPoint), 0.004 + px) / f32(SAMPLES);
 
-    let outgoing = refract(refracted, -exitNormal, ior);
     if (dot(outgoing, outgoing) < 0.5) {
       // Total internal reflection: this colour stays in the glass.
       continue;
@@ -162,7 +86,7 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
     // Beams widen and dim as they travel, so the fan stays soft far out.
     let width = 0.007 + px + ray.y * 0.018;
     let intensity = beam(ray.x, width) / (1.0 + ray.y * 0.35);
-    spectral += tint * intensity;
+    spectral += tint.rgb * intensity;
     exitGlow += exp(-length(p - exitPoint) * 40.0) / f32(SAMPLES);
   }
   // White-balance the spectrum: where every colour overlaps, it reads white.
