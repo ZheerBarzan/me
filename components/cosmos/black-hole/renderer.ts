@@ -68,6 +68,13 @@ export function createRenderer({ canvas }: RendererOptions) {
 
   let disposed = false;
 
+  // Prewarming can finish offscreen while the render loop is paused.
+  // Keep the fallback visible until the first frame has been submitted.
+  let firstFrame: { resolve(): void; reject(error: unknown): void } | undefined;
+  const ready = new Promise<void>((resolve, reject) => {
+    firstFrame = { resolve, reject };
+  });
+
   let api: VgpuApi | undefined;
   let gpu: Gpu | undefined;
   let surface: Surface | undefined;
@@ -78,7 +85,7 @@ export function createRenderer({ canvas }: RendererOptions) {
   let intersection: IntersectionObserver | undefined;
   let documentVisible =
     typeof document === "undefined" ? true : !document.hidden;
-  let canvasIntersecting = true;
+  let canvasIntersecting = typeof IntersectionObserver === "undefined";
 
   let started = false;
   let animationTime = 0;
@@ -144,6 +151,10 @@ export function createRenderer({ canvas }: RendererOptions) {
         lastPresentedAt = timestamp;
         try {
           vgpu.frame(activeGpu, renderFrame);
+          if (firstFrame) {
+            firstFrame.resolve();
+            firstFrame = undefined;
+          }
         } catch (error) {
           handleFailure(error);
         }
@@ -242,6 +253,8 @@ export function createRenderer({ canvas }: RendererOptions) {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    firstFrame?.resolve();
+    firstFrame = undefined;
     loop?.stop();
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     observer?.disconnect();
@@ -302,15 +315,16 @@ export function createRenderer({ canvas }: RendererOptions) {
     reconcileLoop();
   };
 
-  function handleFailure(error: unknown): never {
+  function handleFailure(error: unknown): void {
+    if (disposed) return;
+    const pending = firstFrame;
+    firstFrame = undefined;
     dispose();
-    throw error;
+    if (pending) pending.reject(error);
+    else throw error;
   }
 
-  const ready = initialize().catch((error: unknown) => {
-    if (disposed) return;
-    handleFailure(error);
-  });
+  void initialize().catch(handleFailure);
 
   return { ready, dispose };
 }
