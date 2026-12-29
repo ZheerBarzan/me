@@ -33,11 +33,12 @@ const MOBILE_QUERY = "(max-width: 767px)";
 
 interface RendererOptions {
   canvas: HTMLCanvasElement;
+  onError(error: unknown): void;
 }
 
 type RenderSize = { width: number; height: number };
 
-export function createRenderer({ canvas }: RendererOptions) {
+export function createRenderer({ canvas, onError }: RendererOptions) {
   const settings = defaultHeroSettings();
   const desktopLayout = {
     centerX: settings.centerX,
@@ -68,6 +69,13 @@ export function createRenderer({ canvas }: RendererOptions) {
 
   let disposed = false;
 
+  // Prewarming can finish offscreen while the render loop is paused.
+  // Keep the fallback visible until the first frame has been submitted.
+  let firstFrame: { resolve(): void; reject(error: unknown): void } | undefined;
+  const ready = new Promise<void>((resolve, reject) => {
+    firstFrame = { resolve, reject };
+  });
+
   let api: VgpuApi | undefined;
   let gpu: Gpu | undefined;
   let surface: Surface | undefined;
@@ -78,7 +86,7 @@ export function createRenderer({ canvas }: RendererOptions) {
   let intersection: IntersectionObserver | undefined;
   let documentVisible =
     typeof document === "undefined" ? true : !document.hidden;
-  let canvasIntersecting = true;
+  let canvasIntersecting = typeof IntersectionObserver === "undefined";
 
   let started = false;
   let animationTime = 0;
@@ -144,6 +152,10 @@ export function createRenderer({ canvas }: RendererOptions) {
         lastPresentedAt = timestamp;
         try {
           vgpu.frame(activeGpu, renderFrame);
+          if (firstFrame) {
+            firstFrame.resolve();
+            firstFrame = undefined;
+          }
         } catch (error) {
           handleFailure(error);
         }
@@ -205,12 +217,13 @@ export function createRenderer({ canvas }: RendererOptions) {
     pendingSize = undefined;
     if (disposed || !size || !gpu || !api || !effects || !targets || !surface)
       return;
+    const width = Math.max(1, Math.round(size.width));
+    const height = Math.max(1, Math.round(size.height));
+    // The first ResizeObserver notification usually matches the prewarmed targets.
+    if (targets.gbuffer.size[0] === width && targets.gbuffer.size[1] === height) return;
     try {
       const previousTargets = targets;
-      const nextTargets = createTargets(api, gpu, [
-        Math.max(1, Math.round(size.width)),
-        Math.max(1, Math.round(size.height)),
-      ]);
+      const nextTargets = createTargets(api, gpu, [width, height]);
       try {
         setBindings(effects, nextTargets);
         setPostUniforms(effects, nextTargets, settings);
@@ -241,6 +254,8 @@ export function createRenderer({ canvas }: RendererOptions) {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    firstFrame?.resolve();
+    firstFrame = undefined;
     loop?.stop();
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     observer?.disconnect();
@@ -301,15 +316,16 @@ export function createRenderer({ canvas }: RendererOptions) {
     reconcileLoop();
   };
 
-  function handleFailure(error: unknown): never {
+  function handleFailure(error: unknown): void {
+    if (disposed) return;
+    const pending = firstFrame;
+    firstFrame = undefined;
     dispose();
-    throw error;
+    if (pending) pending.reject(error);
+    else onError(error);
   }
 
-  const ready = initialize().catch((error: unknown) => {
-    if (disposed) return;
-    handleFailure(error);
-  });
+  void initialize().catch(handleFailure);
 
   return { ready, dispose };
 }

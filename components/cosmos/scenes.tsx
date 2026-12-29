@@ -61,5 +61,5 @@ export function PrismScene({ className }: { className?: string }) {
 
 /** Act four: the event horizon. */
 export function BlackHoleScene({ className }: { className?: string }) {
-  return <GpuCanvas load={loadBlackHole} className={className} fallback={<div className="blackhole-fallback absolute inset-0" />} />;
+  return <GpuCanvas defer load={loadBlackHole} className={className} fallback={<div className="blackhole-fallback absolute inset-0" />} />;
 }
