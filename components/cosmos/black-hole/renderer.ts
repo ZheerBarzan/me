@@ -33,11 +33,12 @@ const MOBILE_QUERY = "(max-width: 767px)";
 
 interface RendererOptions {
   canvas: HTMLCanvasElement;
+  onError(error: unknown): void;
 }
 
 type RenderSize = { width: number; height: number };
 
-export function createRenderer({ canvas }: RendererOptions) {
+export function createRenderer({ canvas, onError }: RendererOptions) {
   const settings = defaultHeroSettings();
   const desktopLayout = {
     centerX: settings.centerX,
@@ -321,7 +322,7 @@ export function createRenderer({ canvas }: RendererOptions) {
     firstFrame = undefined;
     dispose();
     if (pending) pending.reject(error);
-    else throw error;
+    else onError(error);
   }
 
   void initialize().catch(handleFailure);

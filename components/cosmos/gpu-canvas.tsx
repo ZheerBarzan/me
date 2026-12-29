@@ -9,7 +9,7 @@ export interface CanvasRenderer {
 }
 
 export type RendererFactory = () => Promise<{
-  createRenderer(options: { canvas: HTMLCanvasElement }): CanvasRenderer;
+  createRenderer(options: { canvas: HTMLCanvasElement; onError(error: unknown): void }): CanvasRenderer;
 }>;
 
 /**
@@ -41,11 +41,19 @@ export function GpuCanvas({
     let observer: IntersectionObserver | undefined;
     let fadeFrame = 0;
 
+    const showFallback = (error: unknown) => {
+      if (cancelled) return;
+      console.warn("WebGPU effect unavailable, showing the fallback.", error);
+      cancelAnimationFrame(fadeFrame);
+      setLive(false);
+      renderer?.dispose();
+    };
+
     const start = async () => {
       try {
         const { createRenderer } = await load();
         if (cancelled) return;
-        renderer = createRenderer({ canvas });
+        renderer = createRenderer({ canvas, onError: showFallback });
         await renderer.ready;
         if (cancelled) return;
         // Give the first frame a moment to land before fading in.
@@ -53,9 +61,7 @@ export function GpuCanvas({
           fadeFrame = requestAnimationFrame(() => setLive(true));
         });
       } catch (error) {
-        console.warn("WebGPU effect unavailable, showing the fallback.", error);
-        if (!cancelled) setLive(false);
-        renderer?.dispose();
+        showFallback(error);
       }
     };
 
